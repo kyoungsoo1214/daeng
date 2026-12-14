@@ -1,0 +1,82 @@
+{
+  "note": "특정 상품이 아니라 용품 '종류'를 정리한 목록이에요. 버튼을 누르면 쇼핑몰 검색 결과로 이동해요.",
+  "categories": [
+    { "id": "food", "name": "사료", "emoji": "🍚" },
+    { "id": "treat", "name": "간식", "emoji": "🦴" },
+    { "id": "toy", "name": "장난감", "emoji": "🧸" },
+    { "id": "toilet", "name": "배변·위생", "emoji": "🧻" },
+    { "id": "grooming", "name": "미용·목욕", "emoji": "🛁" },
+    { "id": "walk", "name": "산책·외출", "emoji": "🦮" },
+    { "id": "house", "name": "하우스·침구", "emoji": "🏠" },
+    { "id": "bowl", "name": "급식·급수", "emoji": "🥣" },
+    { "id": "health", "name": "건강·관리", "emoji": "🩺" },
+    { "id": "wear", "name": "의류·액세서리", "emoji": "🧣" },
+    { "id": "small", "name": "소동물·기타", "emoji": "🐹" }
+  ],
+  "items": [
+    { "id": "dog-dry", "category": "food", "pets": ["dog"], "emoji": "🍚", "name": "강아지 건식 사료", "desc": "가장 기본이 되는 주식이에요. 보관이 쉽고 양 조절이 편해요.", "tip": "나이(퍼피·어덜트·시니어)와 체급에 맞는 제품을 고르고, 바꿀 때는 기존 사료와 섞어서 천천히 바꿔 주세요.", "query": "강아지 건식 사료" },
+    { "id": "dog-wet", "category": "food", "pets": ["dog"], "emoji": "🥫", "name": "강아지 습식 사료(캔·파우치)", "desc": "수분이 많고 기호성이 좋아요. 입맛이 없는 아이에게 좋아요.", "tip": "개봉 후에는 냉장 보관하고 빨리 먹여야 해요.", "query": "강아지 습식 사료" },
+    { "id": "cat-dry", "category": "food", "pets": ["cat"], "emoji": "🍚", "name": "고양이 건식 사료", "desc": "고양이 주식이에요. 키튼·어덜트·시니어용이 나뉘어 있어요.", "tip": "고양이는 물을 적게 마시는 편이라 습식과 같이 주는 집사도 많아요.", "query": "고양이 건식 사료" },
+    { "id": "cat-wet", "category": "food", "pets": ["cat"], "emoji": "🥫", "name": "고양이 주식 캔·파우치", "desc": "수분 섭취를 늘리는 데 도움이 돼요.", "tip": "'주식캔'과 '간식캔'은 영양 구성이 달라요. 주식으로 줄 거라면 주식캔인지 확인하세요.", "query": "고양이 주식캔" },
+    { "id": "prescription", "category": "food", "pets": ["dog", "cat"], "emoji": "📋", "name": "처방식 사료", "desc": "신장, 비뇨기, 알레르기처럼 특정 질환이 있을 때 먹이는 사료예요.", "tip": "처방식은 꼭 수의사와 상의한 뒤에 먹이세요.", "query": "처방식 사료" },
+
+    { "id": "dog-chew", "category": "treat", "pets": ["dog"], "emoji": "🦴", "name": "덴탈껌·개껌", "desc": "씹는 욕구를 채워주고 치아 관리에 도움을 줘요.", "tip": "아이 입 크기보다 너무 작으면 통째로 삼킬 수 있어요. 처음엔 옆에서 지켜봐 주세요.", "query": "강아지 덴탈껌" },
+    { "id": "dog-jerky", "category": "treat", "pets": ["dog"], "emoji": "🍖", "name": "육포·저키", "desc": "훈련할 때 보상으로 쓰기 좋은 간식이에요.", "tip": "간식은 하루 먹는 양의 일부로 계산해서 너무 많이 주지 않도록 해요.", "query": "강아지 육포 간식" },
+    { "id": "cat-churu", "category": "treat", "pets": ["cat"], "emoji": "🍡", "name": "짜먹는 간식(스틱형)", "desc": "고양이들이 아주 좋아하는 액상 간식이에요. 약 먹일 때도 써요.", "tip": "맛있어서 계속 달라고 하지만 간식이니까 양을 정해 두세요.", "query": "고양이 짜먹는 간식" },
+    { "id": "freeze-dried", "category": "treat", "pets": ["dog", "cat"], "emoji": "🧊", "name": "동결건조 간식", "desc": "고기나 생선을 얼려서 말린 간식이에요. 원재료 하나로 만든 제품이 많아요.", "tip": "단백질 알레르기가 있다면 원재료를 꼭 확인하세요.", "query": "동결건조 간식 반려동물" },
+    { "id": "catnip", "category": "treat", "pets": ["cat"], "emoji": "🌿", "name": "캣닢·마따따비", "desc": "많은 고양이가 좋아하는 식물이에요. 장난감에 뿌려서 써요.", "tip": "반응하지 않는 고양이도 있어요. 정상이에요.", "query": "캣닢 마따따비" },
+
+    { "id": "nosework", "category": "toy", "pets": ["dog"], "emoji": "👃", "name": "노즈워크 장난감", "desc": "간식을 숨겨 냄새로 찾게 하는 장난감이에요. 머리를 쓰게 해줘요.", "tip": "산책을 못 나간 날 실내 놀이로 좋아요.", "query": "강아지 노즈워크" },
+    { "id": "tug", "category": "toy", "pets": ["dog"], "emoji": "🪢", "name": "터그·로프 장난감", "desc": "보호자와 당기기 놀이를 할 때 써요.", "tip": "실이 풀리면 삼킬 수 있으니 헤진 장난감은 바꿔 주세요.", "query": "강아지 터그 장난감" },
+    { "id": "ball", "category": "toy", "pets": ["dog"], "emoji": "🎾", "name": "공·삑삑이", "desc": "던지고 가져오기 놀이용이에요.", "tip": "목에 걸리지 않을 만큼 충분히 큰 크기를 골라 주세요.", "query": "강아지 공 장난감" },
+    { "id": "wand", "category": "toy", "pets": ["cat"], "emoji": "🪶", "name": "낚싯대 장난감", "desc": "사냥 본능을 채워주는 고양이 필수 장난감이에요.", "tip": "줄이 있는 장난감은 놀이가 끝나면 꼭 치워 두세요. 줄을 삼키면 위험해요.", "query": "고양이 낚싯대 장난감" },
+    { "id": "scratcher", "category": "toy", "pets": ["cat"], "emoji": "📦", "name": "스크래처", "desc": "발톱을 갈고 영역 표시를 하는 곳이에요. 가구를 지켜줘요.", "tip": "눕혀 쓰는 형태와 세워 쓰는 형태 중 우리 고양이가 좋아하는 쪽을 찾아보세요.", "query": "고양이 스크래처" },
+    { "id": "cattower", "category": "toy", "pets": ["cat"], "emoji": "🗼", "name": "캣타워", "desc": "높은 곳을 좋아하는 고양이의 놀이터예요.", "tip": "흔들리지 않게 벽에 붙이거나 받침이 넓은 제품이 좋아요.", "query": "캣타워" },
+    { "id": "laser", "category": "toy", "pets": ["cat"], "emoji": "🔴", "name": "레이저 포인터", "desc": "빨간 점을 쫓게 하는 장난감이에요.", "tip": "눈에 직접 비추지 말고, 놀이 끝에는 잡을 수 있는 장난감을 줘서 성취감을 느끼게 해주세요.", "query": "고양이 레이저 장난감" },
+
+    { "id": "pad", "category": "toilet", "pets": ["dog"], "emoji": "🧻", "name": "배변패드", "desc": "실내 배변용 패드예요.", "tip": "패드를 고정하는 배변판을 함께 쓰면 찢거나 밀리지 않아요.", "query": "강아지 배변패드" },
+    { "id": "poopbag", "category": "toilet", "pets": ["dog"], "emoji": "🛍️", "name": "배변봉투", "desc": "산책할 때 꼭 챙겨야 하는 봉투예요.", "tip": "리드줄에 다는 케이스가 있으면 잊지 않아요.", "query": "강아지 배변봉투" },
+    { "id": "litter", "category": "toilet", "pets": ["cat"], "emoji": "🪣", "name": "고양이 모래", "desc": "벤토나이트, 두부, 카사바 등 재료가 다양해요.", "tip": "고양이가 모래를 바꾸면 화장실을 거부할 수 있어요. 섞어서 천천히 바꿔 주세요.", "query": "고양이 모래" },
+    { "id": "litterbox", "category": "toilet", "pets": ["cat"], "emoji": "🚽", "name": "고양이 화장실", "desc": "뚜껑 있는 형태, 평판형, 자동 화장실이 있어요.", "tip": "흔히 '고양이 수 + 1개'를 권장해요.", "query": "고양이 화장실" },
+    { "id": "deodorant", "category": "toilet", "pets": ["dog", "cat"], "emoji": "🌬️", "name": "탈취제·소독제", "desc": "배변 냄새와 얼룩을 없애줘요.", "tip": "반려동물용으로 나온 제품인지 꼭 확인하세요. 일부 정유(에센셜 오일)는 고양이에게 위험할 수 있어요.", "query": "반려동물 탈취제" },
+
+    { "id": "shampoo", "category": "grooming", "pets": ["dog", "cat"], "emoji": "🧴", "name": "반려동물 샴푸", "desc": "사람과 피부 산도가 달라서 전용 샴푸를 써야 해요.", "tip": "피부병이 있다면 동물병원에서 약용 샴푸를 처방받으세요.", "query": "반려동물 샴푸" },
+    { "id": "brush", "category": "grooming", "pets": ["dog", "cat"], "emoji": "🪮", "name": "빗·브러시", "desc": "털 빠짐과 엉킴을 줄여줘요. 슬리커, 콤, 고무 브러시 등이 있어요.", "tip": "털 길이와 종류에 맞는 빗을 고르세요.", "query": "반려동물 빗 브러시" },
+    { "id": "nailclipper", "category": "grooming", "pets": ["dog", "cat"], "emoji": "✂️", "name": "발톱깎이", "desc": "길어진 발톱은 걸음걸이에 영향을 줄 수 있어요.", "tip": "발톱 속 혈관(분홍색 부분)을 자르지 않게 조금씩 잘라 주세요.", "query": "반려동물 발톱깎이" },
+    { "id": "toothbrush", "category": "grooming", "pets": ["dog", "cat"], "emoji": "🪥", "name": "칫솔·치약", "desc": "양치는 치석과 잇몸병 예방에 중요해요.", "tip": "사람 치약에는 자일리톨 같은 위험한 성분이 들어 있을 수 있어요. 꼭 반려동물 전용 치약을 쓰세요.", "query": "반려동물 칫솔 치약" },
+    { "id": "dryer", "category": "grooming", "pets": ["dog", "cat"], "emoji": "💨", "name": "드라이룸·드라이기", "desc": "목욕 후 털을 말려줘요.", "tip": "덜 마르면 피부병이 생기기 쉬워요. 뜨거운 바람은 피해 주세요.", "query": "반려동물 드라이룸" },
+
+    { "id": "harness", "category": "walk", "pets": ["dog"], "emoji": "🦮", "name": "하네스", "desc": "가슴과 몸통에 메는 산책 줄이에요. 목에 부담이 적어요.", "tip": "손가락 두 개가 들어갈 정도로 맞춰 주세요.", "query": "강아지 하네스" },
+    { "id": "leash", "category": "walk", "pets": ["dog"], "emoji": "🔗", "name": "리드줄", "desc": "하네스나 목줄에 연결하는 줄이에요.", "tip": "공공장소에서는 리드줄 길이 제한 규정이 있으니 지켜 주세요.", "query": "강아지 리드줄" },
+    { "id": "nametag", "category": "walk", "pets": ["dog", "cat"], "emoji": "🏷️", "name": "인식표", "desc": "잃어버렸을 때 연락받을 수 있게 이름과 연락처를 새겨요.", "tip": "외출할 때는 인식표를 꼭 달아 주세요.", "query": "반려동물 인식표" },
+    { "id": "carrier", "category": "walk", "pets": ["dog", "cat"], "emoji": "🧳", "name": "이동장(캐리어)", "desc": "병원 갈 때나 이동할 때 필요해요.", "tip": "평소에 이동장을 집에 열어 두면 익숙해져서 병원 가는 날 덜 무서워해요.", "query": "반려동물 이동장" },
+    { "id": "stroller", "category": "walk", "pets": ["dog"], "emoji": "🛒", "name": "개모차(유모차)", "desc": "노견이나 다리가 불편한 아이와 외출할 때 좋아요.", "tip": "아이 체중을 버틸 수 있는지 최대 하중을 확인하세요.", "query": "개모차" },
+
+    { "id": "dog-bed", "category": "house", "pets": ["dog"], "emoji": "🛏️", "name": "강아지 방석·침대", "desc": "편하게 쉴 수 있는 자기만의 자리예요.", "tip": "커버를 벗겨 빨 수 있는 제품이 관리하기 편해요.", "query": "강아지 방석" },
+    { "id": "fence", "category": "house", "pets": ["dog"], "emoji": "🚧", "name": "울타리·펜스", "desc": "위험한 공간을 막거나 아이 공간을 만들어줘요.", "tip": "뛰어넘지 못할 높이인지 확인하세요.", "query": "강아지 울타리" },
+    { "id": "cat-house", "category": "house", "pets": ["cat"], "emoji": "🏠", "name": "숨숨집", "desc": "숨는 걸 좋아하는 고양이에게 안정감을 줘요.", "tip": "새 집에 온 고양이는 숨을 곳이 있어야 빨리 적응해요.", "query": "고양이 숨숨집" },
+    { "id": "hammock", "category": "house", "pets": ["cat"], "emoji": "🪟", "name": "창문 해먹", "desc": "창밖 구경을 좋아하는 고양이용 해먹이에요.", "tip": "흡착판 제품은 떨어지지 않는지 자주 확인하세요.", "query": "고양이 창문 해먹" },
+    { "id": "net", "category": "house", "pets": ["cat"], "emoji": "🕸️", "name": "방묘창·방묘문", "desc": "창문이나 현관으로 고양이가 나가지 않게 막아줘요.", "tip": "추락 사고와 가출을 막는 데 아주 중요해요.", "query": "방묘창" },
+
+    { "id": "bowl", "category": "bowl", "pets": ["dog", "cat"], "emoji": "🥣", "name": "밥그릇·물그릇", "desc": "스테인리스, 도자기, 높이가 있는 식기 등이 있어요.", "tip": "플라스틱 그릇은 흠집에 세균이 남기 쉬워요. 자주 씻어 주세요.", "query": "반려동물 식기" },
+    { "id": "fountain", "category": "bowl", "pets": ["cat", "dog"], "emoji": "⛲", "name": "정수기(급수기)", "desc": "흐르는 물을 좋아하는 아이들이 물을 더 많이 마시게 도와줘요.", "tip": "필터를 제때 바꾸고 자주 씻어 주세요.", "query": "반려동물 정수기" },
+    { "id": "feeder", "category": "bowl", "pets": ["dog", "cat"], "emoji": "⏲️", "name": "자동급식기", "desc": "정해진 시간에 정해진 양을 줘요.", "tip": "고장 날 수 있으니 오래 집을 비울 때는 다른 방법도 함께 준비하세요.", "query": "자동급식기" },
+    { "id": "slowfeeder", "category": "bowl", "pets": ["dog", "cat"], "emoji": "🌀", "name": "슬로우 식기", "desc": "너무 빨리 먹는 아이의 먹는 속도를 늦춰줘요.", "tip": "급하게 먹고 토하는 아이에게 도움이 될 수 있어요.", "query": "슬로우 식기" },
+
+    { "id": "pillbox", "category": "health", "pets": ["dog", "cat"], "emoji": "💊", "name": "약통·필포켓", "desc": "약을 간식에 싸서 먹이기 쉽게 해줘요.", "tip": "'약 달력' 탭에서 언제 줬는지 기록해 두세요.", "query": "필포켓" },
+    { "id": "collar-cone", "category": "health", "pets": ["dog", "cat"], "emoji": "🛡️", "name": "넥카라", "desc": "수술 부위나 상처를 핥지 못하게 막아줘요.", "tip": "딱딱한 형태와 부드러운 쿠션 형태가 있어요.", "query": "넥카라" },
+    { "id": "supplement", "category": "health", "pets": ["dog", "cat"], "emoji": "🧪", "name": "영양제", "desc": "관절, 피부, 장 건강 등을 위한 보조제예요.", "tip": "사람 영양제를 나눠 주면 안 돼요. 필요한지 먼저 수의사와 상의하세요.", "query": "반려동물 영양제" },
+    { "id": "scale", "category": "health", "pets": ["dog", "cat"], "emoji": "⚖️", "name": "체중계", "desc": "체중 변화는 건강 상태를 알려주는 중요한 신호예요.", "tip": "같은 시간에 재면 변화를 비교하기 좋아요.", "query": "반려동물 체중계" },
+
+    { "id": "dog-clothes", "category": "wear", "pets": ["dog"], "emoji": "👕", "name": "강아지 옷", "desc": "추운 날 체온을 지키거나 털 날림을 줄여줘요.", "tip": "목둘레, 가슴둘레, 등길이를 재서 고르세요.", "query": "강아지 옷" },
+    { "id": "raincoat", "category": "wear", "pets": ["dog"], "emoji": "🧥", "name": "우비", "desc": "비 오는 날 산책할 때 털이 젖는 걸 막아줘요.", "tip": "다리까지 덮는 형태가 더 깔끔해요.", "query": "강아지 우비" },
+    { "id": "shoes", "category": "wear", "pets": ["dog"], "emoji": "🥾", "name": "신발·발싸개", "desc": "뜨거운 바닥, 겨울 염화칼슘으로부터 발을 지켜줘요.", "tip": "처음엔 싫어할 수 있으니 집에서 조금씩 연습하세요.", "query": "강아지 신발" },
+    { "id": "cat-collar", "category": "wear", "pets": ["cat"], "emoji": "🔔", "name": "고양이 목걸이", "desc": "방울이나 인식표를 달 수 있어요.", "tip": "걸렸을 때 풀리는 '안전 버클'이 있는 제품을 고르세요.", "query": "고양이 안전 목걸이" },
+
+    { "id": "hamster-cage", "category": "small", "pets": ["etc"], "emoji": "🐹", "name": "햄스터 케이지·쳇바퀴", "desc": "햄스터가 살 집과 운동 기구예요.", "tip": "쳇바퀴는 등이 굽지 않을 만큼 큰 지름이 좋아요.", "query": "햄스터 케이지" },
+    { "id": "bird-cage", "category": "small", "pets": ["etc"], "emoji": "🐦", "name": "새장·횃대", "desc": "앵무새, 문조 같은 새를 위한 용품이에요.", "tip": "새 종류에 맞는 크기와 철망 간격을 확인하세요.", "query": "새장 앵무새" },
+    { "id": "aquarium", "category": "small", "pets": ["etc"], "emoji": "🐠", "name": "어항·여과기", "desc": "물고기를 기를 때 필요한 기본 장비예요.", "tip": "물고기를 넣기 전에 물을 미리 안정시키는 '물잡이' 과정이 필요해요.", "query": "어항 여과기" },
+    { "id": "rabbit-hay", "category": "small", "pets": ["etc"], "emoji": "🐰", "name": "토끼 건초", "desc": "토끼와 기니피그의 주식이에요.", "tip": "건초는 항상 넉넉하게 둬야 해요.", "query": "토끼 건초" },
+    { "id": "reptile", "category": "small", "pets": ["etc"], "emoji": "🦎", "name": "파충류 사육장·열등", "desc": "도마뱀, 거북이 등 파충류를 위한 용품이에요.", "tip": "종마다 필요한 온도와 습도가 다르니 꼭 확인하세요.", "query": "파충류 사육장" }
+  ]
+}

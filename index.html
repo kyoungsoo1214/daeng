@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>댕냥이</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <h1 class="logo">댕냥이</h1>
+      <p id="view-title" class="view-title">먹어도 돼?</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 홈 ===== -->
+    <section id="view-home" class="view" data-title="사진·상식">
+      <div class="seg" role="group" aria-label="동물 선택">
+        <button class="seg-btn is-active" data-pet="dog">🐶 강아지</button>
+        <button class="seg-btn" data-pet="cat">🐱 고양이</button>
+      </div>
+
+      <figure class="card photo-card">
+        <div class="photo-frame">
+          <img id="pet-photo" alt="" hidden>
+          <p id="photo-status" class="photo-status">사진 불러오는 중…</p>
+        </div>
+        <figcaption>
+          <p class="fact-label">오늘의 상식</p>
+          <p id="pet-fact" class="fact">…</p>
+          <details class="fact-original" id="fact-original" hidden>
+            <summary>원문 보기</summary>
+            <p id="pet-fact-en"></p>
+          </details>
+        </figcaption>
+      </figure>
+      <button id="next-btn" class="primary-btn">다른 친구 보기</button>
+    </section>
+
+    <!-- ===== 먹어도 돼? ===== -->
+    <section id="view-food" class="view" data-title="먹어도 돼?">
+      <label class="search">
+        <span class="visually-hidden">음식 이름 검색</span>
+        <input id="food-search" type="search" placeholder="예: 포도, 치킨, 우유" autocomplete="off">
+      </label>
+      <div id="food-chips" class="chips" role="group" aria-label="카테고리"></div>
+      <div class="legend">
+        <span class="badge safe">괜찮아요</span>
+        <span class="badge caution">주의</span>
+        <span class="badge danger">위험</span>
+      </div>
+      <p id="food-count" class="muted small"></p>
+      <ul id="food-list" class="list"></ul>
+      <aside class="notice danger-notice">
+        <strong>먹었다면?</strong> 위험 음식을 먹었다면 증상이 없어도 바로 가까운 동물병원에 연락하세요.
+        이 정보는 참고용이며 수의사 상담을 대신하지 않아요.
+      </aside>
+    </section>
+
+    <!-- ===== 건강수첩 ===== -->
+    <section id="view-care" class="view" data-title="건강수첩">
+      <div id="care-top" class="care-top">
+        <div class="pet-bar">
+          <div id="care-pets" class="chips"></div>
+          <button id="care-add-pet" class="chip ghost">+ 반려동물</button>
+          <button id="care-edit-pet" class="chip ghost" hidden>✏️ 프로필</button>
+        </div>
+        <p id="care-me" class="me-line small"></p>
+      </div>
+      <div id="care-subtabs" class="subtabs" role="tablist" aria-label="건강수첩 메뉴">
+        <button class="subtab" role="tab" data-sub="today">오늘</button>
+        <button class="subtab" role="tab" data-sub="calendar">달력</button>
+        <button class="subtab" role="tab" data-sub="records">기록</button>
+        <button class="subtab" role="tab" data-sub="report">리포트<span class="plus-dot" aria-label="플러스">+</span></button>
+        <button class="subtab" role="tab" data-sub="family">가족·공유<span class="plus-dot" aria-label="플러스">+</span></button>
+      </div>
+      <div id="care-body" class="care-body"></div>
+    </section>
+
+    <!-- ===== 산책 ===== -->
+    <section id="view-walk" class="view" data-title="산책">
+      <div class="card pad">
+        <div class="row-between">
+          <h3 class="sec-title">지금 산책하기 좋을까?</h3>
+          <button class="chip small-chip" data-walk="refresh">↻ 새로고침</button>
+        </div>
+        <div id="walk-weather"></div>
+      </div>
+
+      <div class="card pad tracker">
+        <h3 class="sec-title">산책 기록 <span class="free-badge">무료</span></h3>
+        <div id="walk-pets" class="chips"></div>
+        <div class="tracker-stats">
+          <div><span id="walk-time" class="t-big">00:00</span><span class="t-label">시간</span></div>
+          <div><span id="walk-dist" class="t-big">0.00</span><span class="t-label">km</span></div>
+        </div>
+        <p id="walk-gps" class="muted small center"></p>
+        <div class="btn-row center-row">
+          <button class="chip big-chip" data-walk="poop" disabled>💩 대변 <strong id="walk-poop">0</strong></button>
+          <button class="chip big-chip" data-walk="pee" disabled>💧 소변 <strong id="walk-pee">0</strong></button>
+        </div>
+        <div id="walk-controls"></div>
+      </div>
+
+      <div class="card pad">
+        <h3 class="sec-title">최근 7일</h3>
+        <div id="walk-week" class="week-stats"></div>
+        <ul id="walk-history" class="plain-list"></ul>
+      </div>
+    </section>
+
+    <!-- ===== 커뮤니티 ===== -->
+    <section id="view-community" class="view" data-title="커뮤니티">
+      <aside class="notice info-notice small">
+        지금은 사진이 <strong>이 기기에만</strong> 저장돼요. 다른 사람과 함께 보려면 서버를 연결해야 해요.
+      </aside>
+      <button id="new-post-btn" class="primary-btn">📷 우리 아이 자랑하기</button>
+      <div id="post-chips" class="chips feed-chips" role="group" aria-label="동물 종류"></div>
+      <ul id="feed" class="feed"></ul>
+    </section>
+
+    <!-- ===== 용품 ===== -->
+    <section id="view-shop" class="view" data-title="용품">
+      <div class="seg" role="group" aria-label="동물 선택">
+        <button class="seg-btn is-active" data-shop-pet="all">전체</button>
+        <button class="seg-btn" data-shop-pet="dog">🐶 강아지</button>
+        <button class="seg-btn" data-shop-pet="cat">🐱 고양이</button>
+        <button class="seg-btn" data-shop-pet="etc">🐾 기타</button>
+      </div>
+      <label class="search">
+        <span class="visually-hidden">용품 검색</span>
+        <input id="shop-search" type="search" placeholder="예: 하네스, 모래, 장난감" autocomplete="off">
+      </label>
+      <div id="shop-cats" class="cat-grid" role="group" aria-label="카테고리"></div>
+      <p id="shop-count" class="muted small"></p>
+      <ul id="shop-list" class="list"></ul>
+      <p class="muted small">특정 상품을 추천하는 게 아니라 용품 종류를 정리한 목록이에요. 버튼을 누르면 쇼핑몰 검색 결과로 이동해요.</p>
+    </section>
+
+    <!-- ===== 주변 ===== -->
+    <section id="view-nearby" class="view" data-title="주변">
+      <div class="chips" id="place-chips" role="group" aria-label="장소 종류">
+        <button class="chip is-active" data-place="all">전체</button>
+        <button class="chip" data-place="vet">🏥 동물병원</button>
+        <button class="chip" data-place="cafe">☕ 애견·고양이 카페</button>
+        <button class="chip" data-place="shop">🛍️ 용품점·미용</button>
+      </div>
+      <div class="nearby-bar">
+        <button id="locate-btn" class="chip">📍 내 위치</button>
+        <label class="small">반경
+          <select id="radius">
+            <option value="1000">1km</option>
+            <option value="3000" selected>3km</option>
+            <option value="5000">5km</option>
+          </select>
+        </label>
+        <button id="search-here-btn" class="chip">🔍 이 지역 다시 찾기</button>
+      </div>
+      <div id="map" class="map" aria-label="지도"></div>
+      <p id="nearby-status" class="muted small"></p>
+      <ul id="place-list" class="list"></ul>
+      <div class="card more-card">
+        <p class="small"><strong>더 많은 곳 찾기</strong> · 이 지도는 오픈스트리트맵 자료라서 빠진 곳이 있을 수 있어요.</p>
+        <div id="external-links" class="ext-links"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="메뉴">
+    <a href="#food" data-view="food"><span>🍽️</span>먹어도돼?</a>
+    <a href="#home" data-view="home"><span>🐾</span>사진</a>
+    <a href="#care" data-view="care"><span>📒</span>건강수첩</a>
+    <a href="#walk" data-view="walk"><span>🦮</span>산책</a>
+    <a href="#community" data-view="community"><span>📷</span>커뮤니티</a>
+    <a href="#shop" data-view="shop"><span>🛍️</span>용품</a>
+    <a href="#nearby" data-view="nearby"><span>📍</span>주변</a>
+  </nav>
+
+  <!-- 음식 상세 -->
+  <dialog id="food-dialog" class="sheet">
+    <div class="sheet-inner">
+      <button class="close-btn" aria-label="닫기" data-close>✕</button>
+      <div id="food-detail"></div>
+    </div>
+  </dialog>
+
+  <!-- 건강수첩 입력 창 (내용은 js/care/ui.js가 채워요) -->
+  <dialog id="care-dialog" class="sheet"></dialog>
+
+  <datalist id="med-presets">
+    <option value="심장사상충약"><option value="내부 구충제"><option value="외부 기생충약(진드기·벼룩)">
+    <option value="항생제"><option value="소염제"><option value="안약"><option value="귀약">
+    <option value="관절 영양제"><option value="유산균"><option value="피부약">
+  </datalist>
+  <datalist id="vaccine-presets">
+    <option value="종합백신"><option value="광견병"><option value="코로나 장염"><option value="켄넬코프">
+    <option value="인플루엔자"><option value="고양이 종합백신"><option value="항체가 검사">
+  </datalist>
+
+  <!-- 인쇄(리포트·돌봄 안내서)할 때만 쓰는 곳 -->
+  <div id="print-area" aria-hidden="true"></div>
+
+  <!-- 새 글 -->
+  <dialog id="post-dialog" class="sheet">
+    <form class="sheet-inner form" id="post-form">
+      <button type="button" class="close-btn" aria-label="닫기" data-close>✕</button>
+      <h2>우리 아이 자랑하기</h2>
+      <label class="upload">
+        <input id="post-file" type="file" accept="image/*" required>
+        <img id="post-preview" alt="" hidden>
+        <span id="post-upload-text">📷 사진 고르기</span>
+      </label>
+      <div class="form-row">
+        <label>동물 종류
+          <select id="post-kind"></select>
+        </label>
+        <label>이름
+          <input id="post-pet" maxlength="20" placeholder="예: 나비" required>
+        </label>
+      </div>
+      <label>내 닉네임
+        <input id="post-author" maxlength="16" placeholder="예: 나비집사" required>
+      </label>
+      <label>한마디
+        <textarea id="post-caption" rows="3" maxlength="300" placeholder="오늘 산책 다녀왔어요!"></textarea>
+      </label>
+      <button class="primary-btn" type="submit">올리기</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
