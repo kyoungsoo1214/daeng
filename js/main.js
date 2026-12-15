@@ -8,6 +8,7 @@ import { startNotifyLoop } from "./care/notify.js";
 import { initCommunity } from "./community.js";
 import { initShop } from "./shop.js";
 import { initNearby, onNearbyShown } from "./nearby.js";
+import { initPlus, onPlusShown, renderPlusButton } from "./plus.js";
 
 // 앱을 처음 열었을 때 보여줄 화면
 const DEFAULT_VIEW = "food";
@@ -20,7 +21,9 @@ const views = {
   community: { init: initCommunity },
   shop: { init: initShop },
   nearby: { init: initNearby, onShow: onNearbyShown },
+  plus: { init: initPlus, onShow: onPlusShown },
 };
+renderPlusButton();
 const started = new Set();
 
 function show(name) {

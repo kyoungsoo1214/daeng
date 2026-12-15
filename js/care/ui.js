@@ -1,6 +1,6 @@
 // 건강수첩 화면에서 같이 쓰는 부품
 import { $, escapeHTML, toast, kindById } from "../util.js";
-import { PLUS_UNLOCKED } from "../config.js";
+import { isPlus, goPlus } from "../plus.js";
 import * as S from "./store.js";
 
 // 입력 창 하나를 여러 용도로 써요.
@@ -43,6 +43,7 @@ export const petOptions = (selected) =>
     .join("");
 
 export const petLabel = (id) => {
+  if (id === S.SHARED_PET) return "🐾 공통";
   const p = S.petById(id);
   return p ? `${kindById(p.kind).emoji} ${escapeHTML(p.name)}` : "(삭제된 아이)";
 };
@@ -52,12 +53,24 @@ export const byLabel = (rec) =>
 
 export const plusBadge = () => `<span class="plus-badge">PLUS</span>`;
 
-// 플러스 기능을 쓸 수 있는지. 지금은 config.js에서 모두 열어둔 상태예요.
+// 플러스 기능을 쓸 수 있는지. 아니면 안내하고 플러스 화면으로 보내요.
 export function requirePlus(featureName) {
-  if (PLUS_UNLOCKED) return true;
+  if (isPlus()) return true;
   toast(`'${featureName}'은(는) 댕냥이 플러스 기능이에요.`);
+  setTimeout(() => goPlus(PLUS_FEATURE_OF[featureName] || ""), 600);
   return false;
 }
+
+// requirePlus에 넘기는 이름 → 플러스 화면에서 강조할 기능 (js/plus.js의 PLUS_FEATURES id)
+const PLUS_FEATURE_OF = {
+  "건강 리포트": "report",
+  "돌봄 안내서": "sheet",
+  "기록 주고받기": "share",
+  "알림": "notify",
+  "캘린더 알림": "notify",
+  "가계부": "expense",
+  "돌봄 통계": "stats",
+};
 
 export function needPet(container) {
   if (S.pets().length) return false;
@@ -93,6 +106,10 @@ export function recordSummary(r) {
       return escapeHTML(d.title || "돌봄");
     case "walk":
       return `${Math.round((d.seconds || 0) / 60)}분${d.meters ? ` · ${(d.meters / 1000).toFixed(2)}km` : ""}${d.poop ? ` · 💩${d.poop}` : ""}`;
+    case "expense": {
+      const c = S.EXPENSE_CATS.find((x) => x.id === d.category);
+      return `${c ? `${c.emoji} ${c.name}` : "지출"} · ${Number(d.amount || 0).toLocaleString()}원${d.item ? ` · ${escapeHTML(d.item)}` : ""}`;
+    }
     default:
       return escapeHTML(d.memo || "");
   }

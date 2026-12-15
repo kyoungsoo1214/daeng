@@ -3,3 +3,6 @@
 !.env.example
 dev_server.py
 .claude
+
+# 기획서(Netlify에 따로 올림)
+dist/

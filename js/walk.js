@@ -4,8 +4,7 @@
 import { $, $$, escapeHTML, ymd, kindById, toast } from "./util.js";
 import * as S from "./care/store.js";
 import { getWalkWeather, SIDO, airPref, setAirPref } from "./weather.js";
-
-const DEFAULT_LOC = { lat: 37.5665, lon: 126.978, label: "서울시청 기준" };
+import { getLocation, onLocationChange, placeLabel, reasonText } from "./location.js";
 
 // ===== 날씨 =====
 function weatherLabel({ rain, sky, thunder }) {
@@ -60,15 +59,10 @@ const SOURCE_TEXT = {
 let loc = null;
 let weatherCache = null;
 
-function getLocation() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve(DEFAULT_LOC);
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, label: "내 위치 기준" }),
-      () => resolve(DEFAULT_LOC),
-      { timeout: 8000, maximumAge: 600000 }
-    );
-  });
+// 위치 줄: "📍 역삼동 기준" / 기본 위치면 이유와 '내 위치 쓰기' 버튼
+function locLineHTML() {
+  if (!loc.isDefault) return `<p class="loc-line small">📍 <strong>${escapeHTML(placeLabel(loc))}</strong> 기준 <button class="link-btn" data-walk="relocate">위치 새로 찾기</button></p>`;
+  return `<p class="loc-line small">📍 ${escapeHTML(reasonText(loc))} <button class="link-btn" data-walk="use-loc">내 위치 쓰기</button></p>`;
 }
 
 function airPicker(air) {
@@ -100,8 +94,9 @@ function renderWeather(data) {
   $("#walk-weather").innerHTML = `
     <div class="verdict ${v.cls}">
       <span class="verdict-emoji" aria-hidden="true">${v.emoji}</span>
-      <span><strong>${v.text}</strong><br><span class="small">${escapeHTML(loc.label)} · ${wEmoji} ${wText}</span></span>
+      <span><strong>${v.text}</strong><br><span class="small">${escapeHTML(placeLabel(loc))} · ${wEmoji} ${wText}</span></span>
     </div>
+    ${locLineHTML()}
     <div class="metrics">
       <div><span class="m-label">기온</span><strong>${Math.round(c.temp)}°</strong><span class="m-sub">체감 ${Math.round(c.feels)}°</span></div>
       <div><span class="m-label">미세먼지</span><strong>${air.pm10 != null ? GRADE_NAME[PM10_GRADE(air.pm10)] : "-"}</strong><span class="m-sub">${air.pm10 != null ? `${Math.round(air.pm10)}㎍/㎥` : ""}</span></div>
@@ -121,12 +116,13 @@ function renderWeather(data) {
     <br>날씨: ${SOURCE_TEXT[data.source.weather] || "-"}${data.source.air ? ` · 미세먼지: ${SOURCE_TEXT[data.source.air]}${air.dataTime ? ` ${escapeHTML(air.dataTime)} 기준` : ""}` : ""}</p>`;
 }
 
-async function loadWeather(force = false) {
+// locOpts: location.js의 getLocation 옵션 (ask: 동의 창 띄우기, reask: '아니요'였어도 다시 묻기, fresh: 새로 찾기)
+async function loadWeather(force = false, locOpts = { ask: false }) {
   const box = $("#walk-weather");
   if (!force && weatherCache && Date.now() - weatherCache.at < 10 * 60 * 1000) return renderWeather(weatherCache);
   box.innerHTML = `<p class="muted center">날씨 확인 중…</p>`;
   try {
-    if (!loc || force) loc = await getLocation();
+    loc = await getLocation(locOpts);
     weatherCache = { ...(await getWalkWeather(loc.lat, loc.lon)), at: Date.now() };
     renderWeather(weatherCache);
   } catch (e) {
@@ -290,7 +286,8 @@ export function initWalk() {
   $("#view-walk").addEventListener("click", (e) => {
     const act = e.target.closest("[data-walk]")?.dataset.walk;
     if (!act) return;
-    if (act === "refresh") loadWeather(true);
+    if (act === "refresh" || act === "relocate") loadWeather(true, { ask: false, fresh: true });
+    if (act === "use-loc") loadWeather(true, { ask: true, reask: true, fresh: true });
     if (act === "start") {
       Object.assign(walk, { state: "running", startAt: Date.now(), resumedAt: Date.now(), elapsedBefore: 0, meters: 0, poop: 0, pee: 0, gps: "ok" });
       startWatch();
@@ -342,10 +339,16 @@ export function initWalk() {
     }
   });
 
+  // 다른 화면(주변·전단지)에서 위치가 바뀌면 날씨도 그 위치로 바꿔요.
+  onLocationChange((next) => {
+    if (!loc || (loc.lat === next.lat && loc.lon === next.lon)) return;
+    loadWeather(true);
+  });
+
   renderPets();
   updateTracker();
   renderHistory();
-  loadWeather();
+  loadWeather(false, { ask: true });
 }
 
 export function onWalkShown() {

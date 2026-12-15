@@ -1,8 +1,11 @@
 // 앱 전체 설정
 
-// 플러스(유료) 기능을 잠글지 정해요.
-// 결제 기능을 붙이기 전까지는 true로 두고 모두 열어둬요. (화면에는 PLUS 표시만 나와요)
-export const PLUS_UNLOCKED = true;
+// 플러스(유료) 기능
+// - PLUS_UNLOCKED: true로 바꾸면 구독하지 않아도 모든 플러스 기능이 열려요. (개발·시연용 스위치)
+//   false면 플러스 화면(#plus)에서 구독해야 열려요. 지금 결제는 테스트 결제라 실제로 돈이 나가지 않아요.
+// - PLUS_PRICE: 한 달 요금(원, 부가세 포함)
+export const PLUS_UNLOCKED = false;
+export const PLUS_PRICE = 6900;
 
 // 날씨·미세먼지 API
 // Open-Meteo 무료 버전은 키가 필요 없지만 "비상업용"만 허용돼요.

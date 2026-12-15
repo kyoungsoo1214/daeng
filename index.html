@@ -15,6 +15,7 @@
     <div class="top-inner">
       <h1 class="logo">댕냥이</h1>
       <p id="view-title" class="view-title">먹어도 돼?</p>
+      <a id="plus-top-btn" class="plus-top-btn" href="#plus" aria-label="댕냥이 플러스">PLUS</a>
     </div>
   </header>
 
@@ -77,6 +78,8 @@
         <button class="subtab" role="tab" data-sub="today">오늘</button>
         <button class="subtab" role="tab" data-sub="calendar">달력</button>
         <button class="subtab" role="tab" data-sub="records">기록</button>
+        <button class="subtab" role="tab" data-sub="expense">가계부<span class="plus-dot" aria-label="플러스">+</span></button>
+        <button class="subtab" role="tab" data-sub="stats">통계<span class="plus-dot" aria-label="플러스">+</span></button>
         <button class="subtab" role="tab" data-sub="report">리포트<span class="plus-dot" aria-label="플러스">+</span></button>
         <button class="subtab" role="tab" data-sub="family">가족·공유<span class="plus-dot" aria-label="플러스">+</span></button>
       </div>
@@ -120,7 +123,10 @@
       <aside class="notice info-notice small">
         지금은 사진이 <strong>이 기기에만</strong> 저장돼요. 다른 사람과 함께 보려면 서버를 연결해야 해요.
       </aside>
-      <button id="new-post-btn" class="primary-btn">📷 우리 아이 자랑하기</button>
+      <div class="btn-row grow community-actions">
+        <button id="new-post-btn" class="primary-btn">📷 우리 아이 자랑하기</button>
+        <button id="new-lost-btn" class="primary-btn lost-btn">🚨 실종 전단지 만들기</button>
+      </div>
       <div id="post-chips" class="chips feed-chips" role="group" aria-label="동물 종류"></div>
       <ul id="feed" class="feed"></ul>
     </section>
@@ -143,6 +149,11 @@
       <p class="muted small">특정 상품을 추천하는 게 아니라 용품 종류를 정리한 목록이에요. 버튼을 누르면 쇼핑몰 검색 결과로 이동해요.</p>
     </section>
 
+    <!-- ===== 플러스 (하단 메뉴에는 없고, 위쪽 PLUS 버튼이나 잠긴 기능에서 들어와요) ===== -->
+    <section id="view-plus" class="view" data-title="댕냥이 플러스">
+      <div id="plus-body"></div>
+    </section>
+
     <!-- ===== 주변 ===== -->
     <section id="view-nearby" class="view" data-title="주변">
       <div class="chips" id="place-chips" role="group" aria-label="장소 종류">
@@ -162,6 +173,7 @@
         </label>
         <button id="search-here-btn" class="chip">🔍 이 지역 다시 찾기</button>
       </div>
+      <p id="nearby-loc" class="loc-line small"></p>
       <div id="map" class="map" aria-label="지도"></div>
       <p id="nearby-status" class="muted small"></p>
       <ul id="place-list" class="list"></ul>
@@ -232,6 +244,101 @@
       </label>
       <button class="primary-btn" type="submit">올리기</button>
     </form>
+  </dialog>
+
+  <!-- 위치 사용 동의 -->
+  <dialog id="loc-dialog" class="sheet">
+    <div class="sheet-inner">
+      <h2>📍 내 위치를 써도 될까요?</h2>
+      <p>내 위치를 알면 이런 걸 <strong>우리 동네 기준</strong>으로 보여줄 수 있어요.</p>
+      <ul class="plain-list loc-uses">
+        <li>🦮 산책 날씨·미세먼지</li>
+        <li>🏥 가까운 동물병원·카페·용품점</li>
+        <li>🚨 실종 전단지의 '잃어버린 곳'</li>
+      </ul>
+      <p class="muted small">위치는 이 기기에 저장하지 않아요. 날씨·지도·동네 이름을 찾을 때만 기상청·에어코리아·오픈스트리트맵에 보내요. 나중에 바꾸려면 브라우저의 사이트 설정에서 위치 권한을 바꾸면 돼요.</p>
+      <div class="btn-row grow">
+        <button class="chip" data-loc-answer="no">괜찮아요 (서울시청 기준)</button>
+        <button class="primary-btn" data-loc-answer="yes">내 위치 쓰기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 실종 전단지 만들기 -->
+  <dialog id="lost-dialog" class="sheet">
+    <form class="sheet-inner form" id="lost-form">
+      <button type="button" class="close-btn" aria-label="닫기" data-close>✕</button>
+      <h2>🚨 실종 전단지 만들기</h2>
+      <p class="muted small">입력한 내용으로 인쇄용 전단지와 SNS에 올릴 이미지를 만들어요. 커뮤니티에도 '실종' 글로 올라가요.</p>
+      <label class="upload">
+        <input id="lost-file" type="file" accept="image/*" required>
+        <img id="lost-preview" alt="" hidden>
+        <span id="lost-upload-text">📷 얼굴이 잘 보이는 사진 고르기</span>
+      </label>
+      <div class="form-row">
+        <label>동물 종류
+          <select id="lost-kind"></select>
+        </label>
+        <label>이름
+          <input id="lost-name" maxlength="12" placeholder="예: 콩이" required>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>품종
+          <input id="lost-breed" maxlength="20" placeholder="예: 말티즈">
+        </label>
+        <label>성별·나이
+          <input id="lost-sexage" maxlength="20" placeholder="예: 수컷(중성화) · 3살">
+        </label>
+      </div>
+      <label>생김새·특징
+        <textarea id="lost-features" rows="2" maxlength="50" placeholder="예: 흰색, 4kg, 빨간 목줄, 겁이 많아 이름 부르면 도망가요" required></textarea>
+      </label>
+      <div class="form-row">
+        <label>잃어버린 날
+          <input id="lost-date" type="date" required>
+        </label>
+        <label>시간(대략)
+          <input id="lost-time" type="time">
+        </label>
+      </div>
+      <label>잃어버린 곳
+        <input id="lost-place" maxlength="40" placeholder="예: 역삼동 ○○공원 정문 앞" required>
+      </label>
+      <button type="button" class="link-btn small" id="lost-use-loc">📍 지금 내 위치의 동네 이름 넣기</button>
+      <div class="form-row">
+        <label>연락처
+          <input id="lost-contact" type="tel" maxlength="20" placeholder="예: 010-1234-5678" required>
+        </label>
+        <label>사례금 (선택)
+          <input id="lost-reward" maxlength="20" placeholder="예: 50만 원">
+        </label>
+      </div>
+      <p class="muted tiny">연락처는 전단지에 크게 들어가요. 전단지를 붙이거나 올리면 누구나 볼 수 있으니 확인해 주세요.</p>
+      <button class="primary-btn lost-btn" type="submit">전단지 만들기</button>
+    </form>
+  </dialog>
+
+  <!-- 만든 전단지 보기 -->
+  <dialog id="flyer-dialog" class="sheet">
+    <div class="sheet-inner">
+      <button class="close-btn" aria-label="닫기" data-close>✕</button>
+      <h2>전단지가 만들어졌어요</h2>
+      <img id="flyer-img" class="flyer-img" alt="실종 전단지 미리보기">
+      <div class="btn-row grow">
+        <button class="chip" data-flyer="save">💾 이미지 저장</button>
+        <button class="chip" data-flyer="share">📤 공유하기</button>
+        <button class="chip" data-flyer="print">🖨️ 인쇄 / PDF</button>
+      </div>
+      <aside class="notice info-notice small">
+        <strong>찾을 때 함께 해 보세요</strong>
+        <ul class="tips">
+          <li>동물등록을 했다면 등록 정보(연락처)가 맞는지 확인해요.</li>
+          <li>국가 동물보호정보시스템(animal.go.kr)에서 근처 보호소에 들어온 아이를 매일 확인해요.</li>
+          <li>근처 동물병원, 관리사무소, 편의점에 전단지를 부탁해요.</li>
+        </ul>
+      </aside>
+    </div>
   </dialog>
 
   <script type="module" src="js/main.js"></script>

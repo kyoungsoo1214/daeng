@@ -6,6 +6,9 @@ import { renderCalendar, handleCalendarClick } from "./calendar.js";
 import { renderRecords, handleRecordsClick } from "./records.js";
 import { renderReport, handleReportEvent } from "./report.js";
 import { renderFamily, handleFamilyEvent, petProfileForm } from "./family.js";
+import { renderExpense, handleExpenseClick } from "./expense.js";
+import { renderStats, handleStatsClick } from "./stats.js";
+import { onPlusChange } from "../plus.js";
 
 const SUB_KEY = "dn.care.sub";
 let activePet = "all";
@@ -15,6 +18,8 @@ const SUBS = {
   today: { render: renderToday, click: handleTodayClick },
   calendar: { render: renderCalendar, click: handleCalendarClick },
   records: { render: renderRecords, click: handleRecordsClick },
+  expense: { render: renderExpense, click: handleExpenseClick },
+  stats: { render: renderStats, click: handleStatsClick },
   report: { render: renderReport, click: handleReportEvent, change: handleReportEvent },
   family: { render: renderFamily, click: handleFamilyEvent, change: handleFamilyEvent },
 };
@@ -88,6 +93,7 @@ export function initCare() {
   S.onChange(() => {
     if ($("#view-care").classList.contains("is-active")) render();
   });
+  onPlusChange(render);
 
   if (!SUBS[activeSub]) activeSub = "today";
   render();

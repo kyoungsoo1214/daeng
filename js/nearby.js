@@ -1,9 +1,10 @@
 // 주변: 동물병원·애견카페·용품점을 지도에 보여줘요.
 // 지도: Leaflet + 오픈스트리트맵(OSM) 타일 / 장소 자료: Overpass API — 모두 무료, 키 없음.
 import { $, $$, escapeHTML, store } from "./util.js";
+import { DEFAULT_LOC, getLocation, onLocationChange, placeLabel, reasonText } from "./location.js";
 
 const LEAFLET_JS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-const DEFAULT_CENTER = { lat: 37.5665, lon: 126.978, label: "서울시청" };
+const DEFAULT_CENTER = { lat: DEFAULT_LOC.lat, lon: DEFAULT_LOC.lon, label: DEFAULT_LOC.label };
 
 // Overpass 서버는 가끔 붐벼요. 여러 곳에 동시에 물어보고 먼저 답한 곳을 써요.
 const OVERPASS = [
@@ -172,13 +173,15 @@ function render() {
     : `<li class="empty">이 근처에서 찾은 곳이 없어요.<br>반경을 넓히거나 아래 지도 앱 링크로 찾아보세요.</li>`;
 }
 
-function renderExternalLinks() {
+// area: 내 동네 이름이 있으면 "역삼동 동물병원"처럼 붙여서 검색해요.
+function renderExternalLinks(area = "") {
   $("#external-links").innerHTML = Object.values(TYPES)
+    .map((t) => ({ ...t, q: encodeURIComponent(`${area} ${t.kakao}`.trim()) }))
     .map(
       (t) => `
       <span class="ext-row">${t.emoji} ${t.name}
-        <a class="chip" href="https://map.kakao.com/?q=${encodeURIComponent(t.kakao)}" target="_blank" rel="noopener">카카오맵</a>
-        <a class="chip" href="https://map.naver.com/p/search/${encodeURIComponent(t.kakao)}" target="_blank" rel="noopener">네이버지도</a>
+        <a class="chip" href="https://map.kakao.com/?q=${t.q}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="chip" href="https://map.naver.com/p/search/${t.q}" target="_blank" rel="noopener">네이버지도</a>
       </span>`
     )
     .join("");
@@ -247,29 +250,28 @@ async function search() {
   }
 }
 
-function locate() {
-  const status = $("#nearby-status");
-  if (!navigator.geolocation) {
-    status.textContent = "이 브라우저는 위치 찾기를 지원하지 않아요. 지도를 움직여서 찾아 주세요.";
-    return search();
+// 지도 가운데를 내 위치(또는 기본 위치)로 옮기고 찾아요.
+function useLocation(loc) {
+  center = { lat: loc.lat, lon: loc.lon, label: placeLabel(loc) };
+  map.setView([center.lat, center.lon], 14);
+  if (meMarker) meMarker.remove();
+  meMarker = null;
+  const line = $("#nearby-loc");
+  if (loc.isDefault) {
+    line.innerHTML = `📍 ${escapeHTML(reasonText(loc))} <button class="link-btn" data-loc="use">내 위치 쓰기</button>`;
+  } else {
+    meMarker = L.circleMarker([center.lat, center.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1 })
+      .addTo(map)
+      .bindPopup("내 위치");
+    line.innerHTML = `📍 <strong>${escapeHTML(center.label)}</strong> 기준으로 찾았어요.`;
   }
-  status.textContent = "내 위치를 찾는 중…";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      center = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "내 위치" };
-      map.setView([center.lat, center.lon], 14);
-      if (meMarker) meMarker.remove();
-      meMarker = L.circleMarker([center.lat, center.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1 })
-        .addTo(map)
-        .bindPopup("내 위치");
-      search();
-    },
-    () => {
-      status.textContent = `위치 권한이 없어서 ${DEFAULT_CENTER.label} 기준으로 보여줄게요.`;
-      setTimeout(search, 800);
-    },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-  );
+  renderExternalLinks(loc.isDefault || loc.place === "내 위치" ? "" : loc.place);
+  search();
+}
+
+async function locate(opts) {
+  $("#nearby-status").textContent = "내 위치를 찾는 중…";
+  useLocation(await getLocation(opts));
 }
 
 export async function initNearby() {
@@ -295,12 +297,21 @@ export async function initNearby() {
       render();
     })
   );
-  $("#locate-btn").addEventListener("click", locate);
+  const askAgain = () => locate({ ask: true, reask: true, fresh: true });
+  $("#locate-btn").addEventListener("click", askAgain);
+  $("#nearby-loc").addEventListener("click", (e) => e.target.closest("[data-loc='use']") && askAgain());
   $("#radius").addEventListener("change", search);
   $("#search-here-btn").addEventListener("click", () => {
     const c = map.getCenter();
     center = { lat: c.lat, lon: c.lng, label: "지도 가운데" };
+    $("#nearby-loc").textContent = "📍 지도 가운데를 기준으로 찾았어요.";
     search();
+  });
+
+  // 산책 화면 등에서 위치를 새로 찾으면, 지도를 직접 옮기지 않았을 때만 따라가요.
+  onLocationChange((next) => {
+    if (center.label === "지도 가운데" || (center.lat === next.lat && center.lon === next.lon)) return;
+    useLocation(next);
   });
   $("#place-list").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-focus]");
@@ -311,7 +322,7 @@ export async function initNearby() {
     $("#map").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
-  locate();
+  locate({ ask: true });
 }
 
 // 숨겨져 있던 지도가 다시 보이면 크기를 다시 계산해야 해요.

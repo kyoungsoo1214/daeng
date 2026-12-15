@@ -21,7 +21,20 @@ export const RECORD_TYPES = {
   routine: { name: "돌봄 체크", emoji: "✅" },
   walk: { name: "산책", emoji: "🦮" },
   note: { name: "메모", emoji: "📝" },
+  expense: { name: "지출", emoji: "💰" },
 };
+
+// 가계부 항목 (병원 기록의 진료비는 '병원·약'으로 자동으로 들어가요)
+export const EXPENSE_CATS = [
+  { id: "food", name: "사료·간식", emoji: "🍖", color: "#e07a3f" },
+  { id: "vet", name: "병원·약", emoji: "🏥", color: "#d9534f" },
+  { id: "goods", name: "용품", emoji: "🛍️", color: "#2f7d5b" },
+  { id: "grooming", name: "미용·목욕", emoji: "✂️", color: "#8e6bbf" },
+  { id: "insurance", name: "보험", emoji: "🛡️", color: "#3b82f6" },
+  { id: "care", name: "호텔·돌봄", emoji: "🏨", color: "#c99a2e" },
+  { id: "etc", name: "기타", emoji: "📦", color: "#8a8178" },
+];
+export const SHARED_PET = "shared"; // 여러 아이가 같이 쓰는 지출
 
 export const SYMPTOMS = ["구토", "설사", "기침", "식욕 없음", "기운 없음", "가려움", "절뚝거림", "눈곱·눈물", "귀 냄새", "물 많이 마심", "기타"];
 

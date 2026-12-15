@@ -1,7 +1,10 @@
 // 커뮤니티: 반려동물 사진 올리기, 좋아요, 댓글
 // 지금은 브라우저의 IndexedDB(이 기기)에 저장해요.
 // 나중에 서버(Firebase, Supabase 등)를 붙일 때는 아래 postStore 부분만 바꾸면 돼요.
-import { $, escapeHTML, store, uid, kindById, kindOptionsHTML, ANIMAL_KINDS, toast } from "./util.js";
+import { $, escapeHTML, store, uid, ymd, kindById, kindOptionsHTML, ANIMAL_KINDS, toast } from "./util.js";
+import { drawFlyer, formatLostWhen, lostWho, objParticle } from "./lostpet.js";
+import { getLocation, reasonText } from "./location.js";
+import { printHTML } from "./care/report.js";
 
 // ===== 저장소 =====
 const DB_NAME = "dn-community";
@@ -66,9 +69,12 @@ function timeAgo(ts) {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
+const isLost = (p) => p.type === "lost";
+
 function renderChips() {
   const counts = posts.reduce((acc, p) => ((acc[p.kind] = (acc[p.kind] || 0) + 1), acc), {});
-  const chips = [{ id: "all", emoji: "✨", name: "전체" }, ...ANIMAL_KINDS];
+  counts.lost = posts.filter((p) => isLost(p) && !p.found).length;
+  const chips = [{ id: "all", emoji: "✨", name: "전체" }, { id: "lost", emoji: "🚨", name: "실종" }, ...ANIMAL_KINDS];
   $("#post-chips").innerHTML = chips
     .map((k) => {
       const n = k.id === "all" ? posts.length : counts[k.id] || 0;
@@ -77,15 +83,67 @@ function renderChips() {
     .join("");
 }
 
+function commentsHTML(p, placeholder = "댓글 달기…") {
+  return `
+          <ul class="comments">
+            ${(p.comments || []).map((c) => `<li><strong>${escapeHTML(c.author)}</strong> ${escapeHTML(c.text)}</li>`).join("")}
+          </ul>
+          <form class="comment-form" data-act="comment">
+            <input name="text" maxlength="150" placeholder="${placeholder}" aria-label="댓글" required>
+            <button class="link-btn">게시</button>
+          </form>`;
+}
+
+function lostPostHTML(p) {
+  const k = kindById(p.kind);
+  const L = p.lost;
+  const info = [
+    ["품종", [L.breed, L.sexAge].filter(Boolean).join(" · ")],
+    ["특징", L.features],
+    ["날짜", formatLostWhen(L.date, L.time)],
+    ["장소", L.place],
+    ["사례금", L.reward],
+  ].filter(([, v]) => v);
+  return `
+      <li class="card post lost-post${p.found ? " found" : ""}" data-id="${p.id}">
+        <div class="lost-banner">${p.found ? "🎉 가족을 찾았어요" : `🚨 실종 ${lostWho(p.kind)}${objParticle(lostWho(p.kind))} 찾아요`}</div>
+        <header class="post-head">
+          <span class="avatar" aria-hidden="true">${k.emoji}</span>
+          <span>
+            <strong>${escapeHTML(p.petName)}</strong> <span class="muted small">${k.name}</span><br>
+            <span class="muted small">${escapeHTML(p.author)} · ${timeAgo(p.createdAt)}</span>
+          </span>
+          <button class="icon-btn small post-del" data-act="delete" aria-label="게시물 삭제">🗑️</button>
+        </header>
+        <img class="post-img" src="${imageURL(p)}" alt="${escapeHTML(p.petName)} 사진" loading="lazy">
+        <div class="post-body">
+          <table class="kv lost-info">${info.map(([a, b]) => `<tr><th>${a}</th><td>${escapeHTML(b)}</td></tr>`).join("")}</table>
+          ${p.found ? "" : `<p class="lost-contact">📞 <a href="tel:${escapeHTML(L.contact.replace(/[^0-9+]/g, ""))}">${escapeHTML(L.contact)}</a></p>`}
+          <div class="btn-row">
+            <button class="chip" data-act="flyer">📄 전단지 보기</button>
+            <button class="chip" data-act="found">${p.found ? "↩️ 다시 찾는 중으로" : "✅ 찾았어요"}</button>
+          </div>
+          ${commentsHTML(p, "목격했다면 언제·어디서 봤는지 남겨 주세요")}
+        </div>
+      </li>`;
+}
+
 function renderFeed() {
-  const list = posts.filter((p) => filter === "all" || p.kind === filter).sort((a, b) => b.createdAt - a.createdAt);
+  const list = posts
+    .filter((p) => filter === "all" || (filter === "lost" ? isLost(p) : p.kind === filter))
+    // 아직 못 찾은 실종 글을 맨 위에 보여줘요.
+    .sort((a, b) => (isLost(b) && !b.found) - (isLost(a) && !a.found) || b.createdAt - a.createdAt);
   const feed = $("#feed");
   if (!list.length) {
-    feed.innerHTML = `<li class="empty">아직 올라온 사진이 없어요.<br>첫 번째로 우리 아이를 자랑해 보세요!</li>`;
+    feed.innerHTML =
+      filter === "lost"
+        ? `<li class="empty">실종 글이 없어요. 모두 집에 잘 있기를 바라요 🏠</li>`
+        : `<li class="empty">아직 올라온 사진이 없어요.<br>첫 번째로 우리 아이를 자랑해 보세요!</li>`;
     return;
   }
   feed.innerHTML = list
     .map((p) => {
+      if (isLost(p)) return lostPostHTML(p);
       const k = kindById(p.kind);
       return `
       <li class="card post" data-id="${p.id}">
@@ -101,15 +159,7 @@ function renderFeed() {
         <div class="post-body">
           <button class="like-btn${p.liked ? " on" : ""}" data-act="like" aria-pressed="${!!p.liked}">${p.liked ? "❤️" : "🤍"} ${p.likes || 0}</button>
           ${p.caption ? `<p class="caption">${escapeHTML(p.caption)}</p>` : ""}
-          <ul class="comments">
-            ${(p.comments || [])
-              .map((c) => `<li><strong>${escapeHTML(c.author)}</strong> ${escapeHTML(c.text)}</li>`)
-              .join("")}
-          </ul>
-          <form class="comment-form" data-act="comment">
-            <input name="text" maxlength="150" placeholder="댓글 달기…" aria-label="댓글" required>
-            <button class="link-btn">게시</button>
-          </form>
+          ${commentsHTML(p)}
         </div>
       </li>`;
     })
@@ -128,7 +178,139 @@ async function reload() {
   renderFeed();
 }
 
+// ===== 실종 전단지 =====
+let flyer = null; // { blob, url, post }
+
+async function showFlyer(post) {
+  toast("전단지를 만드는 중…");
+  const blob = await drawFlyer(post);
+  if (flyer) URL.revokeObjectURL(flyer.url);
+  flyer = { blob, url: URL.createObjectURL(blob), post };
+  $("#flyer-img").src = flyer.url;
+  $("#flyer-dialog").showModal();
+}
+
+const flyerFileName = () => `실종전단지_${flyer.post.petName}.png`;
+
+async function flyerAction(act) {
+  if (!flyer) return;
+  if (act === "save") {
+    const a = document.createElement("a");
+    a.href = flyer.url;
+    a.download = flyerFileName();
+    a.click();
+  } else if (act === "share") {
+    const file = new File([flyer.blob], flyerFileName(), { type: "image/png" });
+    const L = flyer.post.lost;
+    const name = flyer.post.petName;
+    const text = `[실종] ${kindById(flyer.post.kind).name} ${name}${objParticle(name)} 찾아요. ${formatLostWhen(L.date, L.time)} ${L.place}. 보신 분은 ${L.contact}로 연락 주세요.`;
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "실종 전단지", text });
+      } catch (e) {
+        if (e.name !== "AbortError") toast("공유하지 못했어요. 이미지를 저장해서 올려 주세요.");
+      }
+    } else {
+      await navigator.clipboard?.writeText(text).catch(() => {});
+      toast("이 브라우저는 이미지 공유를 지원하지 않아요. 글은 복사했으니 이미지를 저장해서 함께 올려 주세요.");
+    }
+  } else if (act === "print") {
+    printHTML(`<img class="flyer-print" src="${flyer.url}" alt="실종 전단지">`);
+  }
+}
+
+function initLostForm() {
+  const dialog = $("#lost-dialog");
+  const fileInput = $("#lost-file");
+  const preview = $("#lost-preview");
+  $("#lost-kind").innerHTML = kindOptionsHTML("dog");
+
+  $("#new-lost-btn").addEventListener("click", () => {
+    $("#lost-form").reset();
+    preview.hidden = true;
+    $("#lost-upload-text").hidden = false;
+    $("#lost-date").value = ymd(new Date());
+    $("#lost-date").max = ymd(new Date());
+    dialog.showModal();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+    $("#lost-upload-text").hidden = true;
+  });
+
+  // 동의를 받아 내 위치의 동네 이름을 넣어요. 자세한 장소는 직접 덧붙여요.
+  $("#lost-use-loc").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "📍 위치 찾는 중…";
+    const loc = await getLocation({ ask: true, reask: true, fresh: true });
+    btn.disabled = false;
+    btn.textContent = "📍 지금 내 위치의 동네 이름 넣기";
+    if (loc.isDefault || !loc.place || loc.place === "내 위치") return toast(loc.isDefault ? reasonText(loc) : "동네 이름을 찾지 못했어요. 직접 적어 주세요.");
+    const input = $("#lost-place");
+    input.value = `${loc.place} ${input.value.replace(loc.place, "").trim()}`.trim() + " ";
+    input.focus();
+  });
+
+  $("#lost-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = fileInput.files[0];
+    if (!file) return toast("사진을 골라 주세요.");
+    const btn = e.submitter;
+    btn.disabled = true;
+    btn.textContent = "만드는 중…";
+    try {
+      const v = (id) => $(id).value.trim();
+      const post = {
+        id: uid(),
+        type: "lost",
+        createdAt: Date.now(),
+        author: store.get(ME_KEY, "") || "보호자",
+        kind: $("#lost-kind").value,
+        petName: v("#lost-name"),
+        image: await shrinkImage(file),
+        lost: {
+          breed: v("#lost-breed"),
+          sexAge: v("#lost-sexage"),
+          features: v("#lost-features"),
+          date: v("#lost-date"),
+          time: v("#lost-time"),
+          place: v("#lost-place"),
+          contact: v("#lost-contact"),
+          reward: v("#lost-reward"),
+        },
+        found: false,
+        likes: 0,
+        liked: false,
+        comments: [],
+      };
+      await postStore.put(post);
+      dialog.close();
+      filter = "lost";
+      await reload();
+      await showFlyer(post);
+    } catch (err) {
+      console.error(err);
+      toast("전단지를 만들지 못했어요. 다른 사진으로 해 보세요.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "전단지 만들기";
+    }
+  });
+
+  $("#flyer-dialog").addEventListener("click", (e) => {
+    const act = e.target.closest("[data-flyer]")?.dataset.flyer;
+    if (act) flyerAction(act);
+  });
+}
+
 export function initCommunity() {
+  initLostForm();
   const dialog = $("#post-dialog");
   const fileInput = $("#post-file");
   const preview = $("#post-preview");
@@ -199,7 +381,15 @@ export function initCommunity() {
     const act = e.target.closest("[data-act]")?.dataset.act;
     const post = posts.find((p) => p.id === e.target.closest("[data-id]")?.dataset.id);
     if (!post) return;
-    if (act === "like") {
+    if (act === "flyer") {
+      showFlyer(post).catch((err) => (console.error(err), toast("전단지를 만들지 못했어요.")));
+    } else if (act === "found") {
+      post.found = !post.found;
+      await postStore.put(post);
+      renderChips();
+      renderFeed();
+      if (post.found) toast("정말 다행이에요! 🎉 붙인 전단지도 떼어 주세요.");
+    } else if (act === "like") {
       post.liked = !post.liked;
       post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
       await postStore.put(post);
